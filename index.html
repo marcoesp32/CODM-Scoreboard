@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CODM Leaderboard</title>
+<meta name="claude:search" content="A Call of Duty Mobile battle royale leaderboard. Enter placements and kills on one device and show the live team ranking and top players on a TV screen. Gold and black esports tournament scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -163,12 +164,55 @@ input.otm{color:var(--ink);font-size:1.05rem;border-bottom-color:var(--line)}
 .pc div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-transform:uppercase;font-weight:700;margin-top:6px}
 .pc strong{display:block;font-size:2rem;line-height:1}
 .pc small{color:var(--mute)}
+/* TV screen */
+body.tv,body.tv.wide{width:1100px;max-width:1100px;padding:16px 24px;margin:0 auto}
+.tv .top,.tv .tabs,.tv .foot,.tv #br,.tv #tf,.tv .oadd,.tv .rm,.tv .omt label{display:none!important}
+.tv #brwrap{display:block}
+.tv #ov{position:static;max-height:none;overflow:visible}
+.tv #ov input,.tv #ov button{pointer-events:none;border-color:transparent}
+.tv #brwrap .ovg{grid-template-columns:1fr}
+.tv #brwrap .ovg.two{grid-template-columns:1fr 1fr}
+.tv #brwrap .ovg.two .col2 .oh{display:grid}
+.tv .or{grid-template-columns:30px 36px minmax(0,1fr) 44px 40px 44px 44px 52px}
+#sync{font-size:.85rem;font-weight:600;color:var(--mute);margin-bottom:8px}
+#sync.ok{color:var(--ok)}
+#exitTv{display:none;position:fixed;top:8px;right:8px;opacity:.35;z-index:5}
+.tv #exitTv{display:block}#exitTv:hover,#exitTv:focus{opacity:1}
+.tv #sync.ok{display:none}
+.locked #br,.locked #tEntry,.locked #edit,.locked .foot,.locked .oadd,.locked .rm{display:none!important}
+.locked #brwrap{display:block}.locked #ov{position:static;max-height:none}
+.locked #ov input,.locked #ov .og{pointer-events:none}
+#login{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#login input{flex:1 1 140px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+#loginMsg{width:100%;color:#d92d20;font-weight:600}
+.top{flex-wrap:wrap}.tv #login{display:none}
+.modes{display:flex;gap:8px;margin-bottom:10px}.modes .btn{flex:1}
+.locked #modes,.tv #modes,.locked .mpctl,.tv .mpctl{display:none!important}
+.mpm #brwrap,.mpm #tabs,.mpm #tf,.mpm .foot{display:none!important}
+.locked #mp input,.locked #mp .st,.tv #mp input,.tv #mp .st{pointer-events:none}
+.tv #mp input{border-color:transparent}
+.mpsel{margin-bottom:10px}
+.mpfoot{display:flex;gap:8px;margin-top:14px}.mpfoot .btn{flex:1}
+#mpstatus{min-height:1.4em}
+#mptables .tbl{margin-top:12px}
+@media (min-width:900px){#mptables{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+@media (max-width:430px){.team input{font-size:1.05rem}}
 </style>
 </head>
 <body>
 <h1 class="brand"><b>CODM</b> LEADERBOARD</h1>
+<button class="btn" id="exitTv">Exit TV</button>
+<div id="sync" role="status">Connecting...</div>
+<form id="login" hidden>
+  <input id="email" type="email" placeholder="Admin email" autocomplete="username" required>
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="btn">Sign in</button><span id="loginMsg" role="alert"></span>
+</form>
+<div class="modes" id="modes"><button class="btn" id="gBR">BR mode</button><button class="btn" id="gMP">MP mode</button></div>
 <div class="top">
   <button class="btn" id="edit">Undo mode: off</button>
+  <button class="btn" id="openTv">TV mode</button>
+  <button class="btn" id="adminBtn" hidden>Admin</button>
   <button class="btn" id="theme" aria-label="Switch theme">Theme</button>
 </div>
 
@@ -186,13 +230,29 @@ input.otm{color:var(--ink);font-size:1.05rem;border-bottom-color:var(--line)}
 <section class="ovw" id="ov" hidden></section>
 </div>
 <section class="tbl" id="tf" hidden></section>
+<section id="mp" hidden></section>
 
 <div class="foot">
   <button class="btn" id="sort">Sort by points: off</button>
   <button class="btn" id="new">Reset leaderboard</button>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+/* ===== PASTE YOUR FIREBASE SETTINGS HERE ===== */
+const FIREBASE_CONFIG={
+  apiKey:"",
+  authDomain:"",
+  databaseURL:"",
+  projectId:"",
+  appId:""
+};
+/* ============================================= */
+const ONLINE=!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL);
+let locked=ONLINE;
+let TV=location.hash==="#tv";
 const KEY="codm-live-v1";
 const blank=()=>({undo:false,sort:false,theme:""});
 let S;
@@ -204,15 +264,123 @@ if(!Array.isArray(S.lobby))S.lobby=mkLobby();S.mc=S.mc||0;
 S.lobby.forEach((t,i)=>{if(t.kp===undefined){t.kp=t.t||0;t.rp=0;t.gw=0;t.mv=0}if(!t.g)t.g="ABCD"[i%4];if(!t.pl){t.pl=mkLobby()[0].pl;t.pl[0].k=t.k||0}});S.view=S.view||"ov";S.cut=S.cut===undefined?3:S.cut;
 if(!S.five){S.five=true;if(!S.mc&&S.lobby.every((t,i)=>t.n==="Team "+(i+1)&&!t.p&&!t.kp&&!t.rp&&t.pl.every((x,j)=>x.n==="P"+(j+1)&&!x.k&&!x.d&&!x.a))){S.lobby=S.lobby.slice(0,5);S.cut=3;S.open=-1}}delete S.pin;S.ev=(S.ev===undefined?"CODM BR 2026":S.ev).replace(/COD:M/gi,"CODM");
 const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const SHARED=["gm","mp","lobby","mc","canUndo","cut","ev","five"];
+const pack=()=>JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]])));
+let ref=null,ready=false,known="",writing=false,dirty=false;
+const sent=new Set();
+const status=(t,ok)=>{const e=document.getElementById("sync");e.textContent=t;e.className=ok?"ok":""};
+async function push(){
+  if(writing){dirty=true;return}
+  writing=true;
+  do{
+    dirty=false;const j=pack();sent.add(j);
+    try{await ref.set({json:j});known=j;status("Synced across devices",true)}
+    catch(e){status("Not saved online. Check your internet or sign-in.")}
+  }while(dirty);
+  writing=false;
+}
+const save=()=>{
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(ref&&ready&&!TV&&!locked&&pack()!==known){known=pack();push()}
+};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let armed=null,armT;
+
+/* ===== MP mode (two teams, live match) ===== */
+const MPM={"Team Deathmatch":{t:75,s:600,auto:1},"Hardpoint":{t:250,s:600},"Domination":{t:200,s:600},"Search & Destroy":{t:6,s:120},"Free for All (teams)":{t:30,s:600,auto:1}};
+const blankMP=()=>({mode:"Team Deathmatch",names:["Team Blue","Team Orange"],score:[0,0],players:[0,1].map(()=>Array.from({length:5},(_,i)=>({n:"Player "+(i+1),k:0,d:0,a:0}))),left:600,since:0});
+if(!S.mp||!S.mp.players)S.mp=blankMP();S.gm=S.gm||"br";
+let mpSort=false;
+const mmss=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+const MM=()=>MPM[S.mp.mode]||MPM["Team Deathmatch"];
+const mleft=()=>{const m=S.mp;return m.since?Math.max(0,m.left-Math.floor((Date.now()-m.since)/1000)):m.left};
+const mtot=t=>S.mp.players[t].reduce((a,p)=>a+p.k,0);
+const msc=t=>MM().auto?mtot(t):S.mp.score[t];
+const mkda=ps=>{const f=k=>ps.reduce((a,p)=>a+p[k],0);return((f("k")+f("a"))/Math.max(1,f("d"))).toFixed(2)};
+function mpStatusText(){
+  const a=msc(0),b=msc(1),t=MM().t,l=mleft(),n=S.mp.names;
+  if(a>=t||b>=t||(l===0&&a!==b))return[(a>b?n[0]:n[1])+" wins",true];
+  if(l===0)return["Draw",true];
+  return["First to "+t+(S.mp.since?" \u00b7 live":" \u00b7 paused"),false];
+}
+function mpTick(){
+  if(S.gm!=="mp"||!$("mpclock"))return;
+  const l=mleft(),r=mpStatusText();
+  $("mpclock").textContent=mmss(l);$("mpstatus").textContent=r[0];$("mpstatus").className="status"+(r[1]?" win":"");
+  if(!locked&&!TV&&S.mp.since&&(l===0||r[1])){S.mp.left=l;S.mp.since=0;save();renderMP()}
+}
+setInterval(mpTick,500);
+function renderMP(){
+  const m=S.mp,auto=MM().auto;
+  const team=t=>`<div class="team ${t?"tB":"tA"}"><input data-mn="${t}" value="${esc(m.names[t])}" maxlength="14" aria-label="Team name"><div class="score">${msc(t)}</div><div class="adj mpctl"${auto?' style="visibility:hidden"':""}><button data-md="-1" data-t="${t}" aria-label="Minus one">\u2212</button><button data-md="1" data-t="${t}" aria-label="Plus one">+</button></div></div>`;
+  const tbl=t=>{
+    const idx=m.players[t].map((p,i)=>i);if(mpSort)idx.sort((x,y)=>m.players[t][y].k-m.players[t][x].k);
+    const best=Math.max(...m.players[t].map(p=>p.k));
+    return `<div class="tbl${S.undo?" edit":""}"><h2 class="${t?"tB":"tA"}"><span>${esc(m.names[t])}</span><span>${mtot(t)} kills \u00b7 ${mkda(m.players[t])} KDA</span></h2><div class="hd"><span>Player</span><span>Kills</span><span>Deaths</span><span>Assists</span><span>KDA</span></div>`+
+    idx.map(i=>{const p=m.players[t][i];return `<div class="pl${p.k===best&&best>0?" mvp":""}"><input class="mpn" data-t="${t}" data-i="${i}" value="${esc(p.n)}" maxlength="16" aria-label="Player name">`+["k","d","a"].map(k=>`<button class="st mst" data-t="${t}" data-i="${i}" data-s="${k}" aria-label="${k}">${p[k]}</button>`).join("")+`<div class="kd">${((p.k+p.a)/Math.max(1,p.d)).toFixed(2)}</div></div>`}).join("")+`</div>`;
+  };
+  $("mp").innerHTML=`<div class="mpctl mpsel"><select id="mpMode" aria-label="Game mode">${Object.keys(MPM).map(k=>`<option${k===m.mode?" selected":""}>${esc(k)}</option>`).join("")}</select></div>
+  <section class="board">${team(0)}<div class="mid"><div class="clock" id="mpclock"></div><div class="row mpctl"><button class="btn" id="mpGo">${m.since?"Pause":"Start"}</button><button class="btn" id="mpReset">Reset</button></div></div>${team(1)}</section>
+  <div class="status" id="mpstatus"></div>
+  <div id="mptables">${tbl(0)}${tbl(1)}</div>
+  <div class="mpfoot mpctl"><button class="btn${mpSort?" on":""}" id="mpSort">Sort by kills: ${mpSort?"on":"off"}</button><button class="btn" id="mpNew">${armed==="mpnew"?"Tap again to clear":"New match"}</button></div>`;
+  mpTick();
+}
+$("mp").addEventListener("click",e=>{
+  if(locked||TV)return;
+  const m=S.mp,t=e.target;let b;
+  if(b=t.closest(".mst")){const p=m.players[b.dataset.t][b.dataset.i],k=b.dataset.s;p[k]=Math.max(0,p[k]+(S.undo?-1:1));if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}}
+  else if(b=t.closest("[data-md]")){const k=+b.dataset.t;m.score[k]=Math.max(0,m.score[k]+ +b.dataset.md)}
+  else if(t.closest("#mpGo")){const l=mleft();if(m.since){m.left=l;m.since=0}else if(l>0)m.since=Date.now();else return}
+  else if(t.closest("#mpReset")){m.left=MM().s;m.since=0}
+  else if(t.closest("#mpSort")){mpSort=!mpSort}
+  else if(t.closest("#mpNew")){
+    if(!tapTwice("mpnew")){renderMP();return}
+    m.score=[0,0];m.players.forEach(ps=>ps.forEach(p=>{p.k=p.d=p.a=0}));m.left=MM().s;m.since=0;
+  }else return;
+  save();renderMP();
+});
+$("mp").addEventListener("input",e=>{
+  if(locked||TV)return;const i=e.target;
+  if(i.dataset.mn!==undefined){S.mp.names[i.dataset.mn]=i.value;save()}
+  else if(i.classList.contains("mpn")){S.mp.players[i.dataset.t][i.dataset.i].n=i.value;save()}
+});
+$("mp").addEventListener("change",e=>{
+  if(locked||TV)return;
+  if(e.target.id==="mpMode"){const m=S.mp;m.mode=e.target.value;m.left=MM().s;m.since=0;save();renderMP()}
+  else if(e.target.dataset.mn!==undefined)renderMP();
+});
+$("gBR").onclick=()=>{if(locked)return;S.gm="br";save();render()};
+$("gMP").onclick=()=>{if(locked)return;S.gm="mp";save();render()};
+function renderTV(){
+  document.body.classList.add("tv");
+  if(S.theme)document.documentElement.dataset.theme=S.theme;
+  document.body.classList.toggle("mpm",S.gm==="mp");$("mp").hidden=S.gm!=="mp";
+  if(S.gm==="mp"){
+    $("br").hidden=$("tf").hidden=$("ov").hidden=true;document.body.style.zoom=1;renderMP();
+    document.body.style.zoom=Math.min(innerWidth/1100,innerHeight/(document.body.offsetHeight+8));return;
+  }
+  $("br").hidden=$("tf").hidden=true;$("ov").hidden=false;
+  document.body.style.zoom=1;renderOV();
+  const g=$("ov").querySelector(".ovg");
+  if(S.lobby.length>10)g.classList.add("two");
+  else g.innerHTML="<div>"+[...g.children].map((c,n)=>[...c.children].slice(n?1:0).map(x=>x.outerHTML).join("")).join("")+"</div>";
+  $("ov").querySelectorAll("input,button").forEach(x=>{x.tabIndex=-1;x.readOnly=true});
+  document.body.style.zoom=Math.min(innerWidth/1100,innerHeight/(document.body.offsetHeight+8));
+}
 function render(){
+  document.body.classList.toggle("locked",locked);
+  if(TV){renderTV();return}
+  if(locked&&S.view==="entry")S.view="ov";
   $("edit").textContent="Undo mode: "+(S.undo?"on":"off");
   $("edit").classList.toggle("on",S.undo);
   $("sort").textContent="Sort by points: "+(S.sort?"on":"off");
   $("sort").classList.toggle("on",S.sort);
   if(S.theme)document.documentElement.dataset.theme=S.theme;
+  document.body.classList.toggle("mpm",S.gm==="mp");
+  $("gBR").classList.toggle("on",S.gm!=="mp");$("gMP").classList.toggle("on",S.gm==="mp");
+  $("mp").hidden=S.gm!=="mp";
+  if(S.gm==="mp"){document.body.classList.remove("wide");renderMP();return}
   const dk=matchMedia("(min-width:1100px)").matches,ov=S.view==="ov",tf=S.view==="tf",showL=dk||S.view==="entry",showO=dk||ov,showT=dk||tf;
   $("tabs").hidden=dk;$("br").hidden=!showL;$("ov").hidden=!showO;$("sort").hidden=!showL;$("tf").hidden=!showT;
   document.body.classList.toggle("wide",showO);$("br").classList.toggle("edit",S.undo);
@@ -316,6 +484,7 @@ function podium(o){
   return '<div class="pod">'+o.slice(0,3).map((i,r)=>{const t=S.lobby[i],v=live(t);return `<div class="pc p${r+1}"><em>${["1ST","2ND","3RD"][r]}</em><div data-pod="${i}">${esc(t.n)}</div><strong>${tp(v)}</strong><small>points</small></div>`}).join("")+'</div>';
 }
 function renderOV(){
+  queueMicrotask(()=>{if(locked)$("ov").querySelectorAll("input,.og").forEach(x=>{x.readOnly=true;if(x.tagName==="BUTTON")x.disabled=true})});
   const o=srt(),half=Math.ceil(o.length/2);
   const row=(i,r)=>{const t=S.lobby[i],v=live(t);const mv=t.mv>0?`<i class="up">+${t.mv}</i>`:t.mv<0?`<i class="dn">${t.mv}</i>`:"<i></i>";
     return `<div class="or${r<S.cut?" hi":""}">${mv}<b class="orn">${r+1}</b><input class="otm" data-i="${i}" value="${esc(t.n)}" maxlength="14" aria-label="Team name"><button class="og" data-i="${i}" aria-label="Change group">${t.g}</button><span>${v.gw}</span><span>${v.kp}</span><span>${v.rp}</span><b>${tp(v)}</b>${rmBtn(i)}</div>`};
@@ -328,14 +497,52 @@ $("ov").addEventListener("click",e=>{
   const x=e.target.closest(".rm");if(x){removeTeam(+x.dataset.i);return}
   const b=e.target.closest(".og");if(!b)return;const t=S.lobby[b.dataset.i];t.g="ABCD"["ABCD".indexOf(t.g)+1]||"A";save();renderOV()});
 $("ov").addEventListener("change",e=>{if(e.target.id==="cut"){S.cut=Math.min(S.lobby.length,Math.max(0,parseInt(e.target.value,10)||0));save();renderOV()}});
-$("ov").addEventListener("change",e=>{if(e.target.matches("input.otm")){const i=e.target.dataset.i,t=S.lobby[i];if(!t.n.trim()){t.n="Team "+(+i+1);e.target.value=t.n;save()}if(!$("br").hidden)renderBR();else if(!$("tf").hidden)renderTF()}});
+$("ov").addEventListener("change",e=>{if(e.target.matches("input.otm")){const i=e.target.dataset.i,t=S.lobby[i];if(!t.n.trim()){t.n="Team "+(+i+1);e.target.value=t.n;save()}const n=$("lobby").querySelector(`.ln[data-i="${i}"]`);if(n)n.value=t.n;if(!$("tf").hidden)renderTF()}});
 $("ov").addEventListener("input",e=>{if(e.target.matches("input.otm")){S.lobby[e.target.dataset.i].n=e.target.value;const c=$("ov").querySelector(`[data-pod="${e.target.dataset.i}"]`);if(c)c.textContent=e.target.value;save();return}if(e.target.id==="evn"){S.ev=e.target.value;save()}});
 matchMedia("(min-width:1100px)").addEventListener("change",()=>render());
 render();
+$("openTv").onclick=()=>{TV=true;render()};
+$("exitTv").onclick=()=>{TV=false;document.body.classList.remove("tv");document.body.style.zoom=1;render()};
+addEventListener("resize",()=>{if(TV)renderTV()});
 addEventListener("storage",e=>{
-  if(e.key!==KEY||!e.newValue)return;
+  if(ref||e.key!==KEY||!e.newValue)return;
   const view=S.view,open=S.open;S=JSON.parse(e.newValue);S.view=view;S.open=open;render();
 });
+known=pack();
+(function(){
+  if(!ONLINE){status("Online sync is not set up yet: this device only.");return}
+  if(!window.firebase){status("Cannot reach Firebase. Check your internet, then reload.");return}
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth=firebase.auth(),node=firebase.database().ref("board");
+  let exists=true;
+  ref={set:v=>node.set(v)};
+  const seed=()=>{if(ready&&!locked&&!exists){exists=true;push()}};
+  node.on("value",snap=>{
+    ready=true;exists=snap.exists();status("Live: synced across devices",true);
+    if(!exists){seed();return}
+    const j=snap.val().json;
+    if(writing||j===known)return;
+    known=j;Object.assign(S,JSON.parse(j));S.open=-1;
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    render();
+  },()=>status("Cannot read results. Check the database rules."));
+  $("adminBtn").hidden=false;
+  $("adminBtn").onclick=()=>{
+    if(!locked){auth.signOut();return}
+    $("login").hidden=!$("login").hidden;$("loginMsg").textContent="";
+  };
+  $("login").onsubmit=e=>{
+    e.preventDefault();$("loginMsg").textContent="";
+    auth.signInWithEmailAndPassword($("email").value,$("pass").value)
+      .then(()=>{$("pass").value=""})
+      .catch(()=>{$("loginMsg").textContent="Sign in failed. Check the email and password."});
+  };
+  auth.onAuthStateChanged(u=>{
+    locked=!u;if(u)$("login").hidden=true;
+    $("adminBtn").textContent=u?"Sign out":"Admin";
+    render();seed();
+  });
+})();
 </script>
 </body>
 </html>
