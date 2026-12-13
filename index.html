@@ -90,7 +90,7 @@ body.wide{max-width:1100px}
 .col2 .oh{display:none}
 @media (min-width:900px){.ovg{grid-template-columns:1fr 1fr}.col2 .oh{display:grid}}
 .pp{padding:4px 12px 8px;background:rgba(127,127,127,.1);border-top:1px solid var(--line)}
-.pr{display:grid;grid-template-columns:1fr 44px 44px 44px 46px;gap:4px;align-items:center;padding:3px 0}
+.pr{display:grid;grid-template-columns:1fr 44px 44px 44px 40px 30px;gap:4px;align-items:center;padding:3px 0}
 .pr .pn{background:transparent;border:0;font-weight:600;min-width:0;width:100%;padding:6px 0}
 .pr .st{height:36px;font-size:1.15rem}
 .pr.ph{font-size:.7rem;color:var(--mute);text-align:center;padding:0}
@@ -197,7 +197,14 @@ body.tv,body.tv.wide{width:1100px;max-width:1100px;padding:16px 24px;margin:0 au
 #mptables .tbl{margin-top:12px}
 @media (min-width:900px){#mptables{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
 @media (max-width:430px){.team input{font-size:1.05rem}}
-.pnw{min-width:0}.pnw small{display:block;color:var(--mute);font-size:.7rem;margin-top:-3px}
+.pr .rm{height:32px}.pnw{min-width:0}.pnw small{display:block;color:var(--mute);font-size:.7rem;margin-top:-3px}
+.rules .rb{padding:4px 16px 16px;line-height:1.5}
+.rules h3{font-family:var(--num);font-size:1.25rem;text-transform:uppercase;letter-spacing:.04em;margin:16px 0 4px;color:var(--goldink)}
+.rules ul,.rules ol{margin:0;padding-left:22px}.rules li{margin:4px 0}
+.pt2{margin-top:16px;border-collapse:collapse;width:100%;max-width:320px}
+.pt2 caption{text-align:left;font-family:var(--num);font-weight:700;font-size:1.1rem;margin-bottom:4px}
+.pt2 td,.pt2 th{border-top:1px solid var(--line);padding:6px 4px;text-align:left}
+.mpm #rulesBtn,.tv #rulesBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -212,6 +219,7 @@ body.tv,body.tv.wide{width:1100px;max-width:1100px;padding:16px 24px;margin:0 au
 <div class="modes" id="modes"><button class="btn" id="gBR">BR mode</button><button class="btn" id="gMP">MP mode</button></div>
 <div class="top">
   <button class="btn" id="edit">Undo mode: off</button>
+  <button class="btn" id="rulesBtn">Rules</button>
   <button class="btn" id="openTv">TV mode</button>
   <button class="btn" id="adminBtn" hidden>Admin</button>
   <button class="btn" id="theme" aria-label="Switch theme">Theme</button>
@@ -232,6 +240,57 @@ body.tv,body.tv.wide{width:1100px;max-width:1100px;padding:16px 24px;margin:0 au
 </div>
 <section class="tbl" id="tf" hidden></section>
 <section id="mp" hidden></section>
+<section class="tbl rules" id="rules" hidden>
+<h2><span>Rules and Mechanics</span></h2>
+<div class="rb">
+<h3>I. Game Format</h3>
+<ul>
+<li>The tournament follows the Battle Royale (BR) game mode.</li>
+<li>Participants compete individually or in assigned squads, depending on the tournament category.</li>
+<li>All participants must survive and eliminate opponents to earn points and secure a higher placement.</li>
+<li>The last surviving player or squad is the match winner.</li>
+<li>The tournament uses a multi-round elimination format: <b>Round 1 on Isolated</b>, then <b>Round 2 on Rebirth Island</b> for the teams that advance (Top 3).</li>
+<li>The players or squads with the highest accumulated points and ranking across all rounds are the overall champions.</li>
+</ul>
+<h3>II. Rules and Regulations</h3>
+<ol>
+<li>All participants must use their own CODM accounts.</li>
+<li>Players must be present in the designated area before their scheduled match.</li>
+<li>Hacks, cheats, scripts, modified applications and third-party software that give an unfair advantage are strictly prohibited.</li>
+<li>Exploiting map glitches or bugs for an advantage is not allowed.</li>
+<li>Intentional collaboration with players or squads outside your assigned team is strictly prohibited.</li>
+<li>Players may not intentionally leave a match once it has started.</li>
+<li>All participants must follow the assigned match schedule and lobby instructions.</li>
+<li>Unsportsmanlike conduct may result in a warning or disqualification.</li>
+<li>Players must not interfere with other participants' devices or gameplay.</li>
+<li>The organizers settle disputes and their decision on match results is final.</li>
+</ol>
+<h3>III. Game Mechanics</h3>
+<ul>
+<li>Participants compete in the assigned Battle Royale category: Solos, Duos or Squads.</li>
+<li>The organizers provide the private room details and assign the match schedule.</li>
+<li>Maps: <b>Isolated</b> (Round 1) and <b>Rebirth Island</b> (Round 2).</li>
+<li>Players may choose their own classes and weapons.</li>
+<li>All participants must enter the assigned lobby before the match begins. Once everyone is ready, the organizer or room host starts the match.</li>
+<li>Players must stay in the match until they are eliminated or the match ends.</li>
+<li>A screenshot of the final match results must be submitted to the organizers for verification.</li>
+<li>Points are awarded based on the participant's or squad's final ranking.</li>
+</ul>
+<h3>IV. Determination of Winners</h3>
+<ul>
+<li>Winners are determined by accumulated placement points and elimination (kill) points.</li>
+<li>Higher placement earns more points. The participant or squad with the highest total wins.</li>
+<li>In case of a tie, the tied participants or squads play another match.</li>
+<li>If a player disconnects, the organizers decide whether to continue or restart the match, depending on the circumstances.</li>
+<li>The organizers' final scoreboard and point tally decide the official rankings.</li>
+</ul>
+<table class="pt2"><caption>Points per match</caption>
+<tr><th>Placement</th><th>Points</th></tr>
+<tr><td>1st</td><td>15</td></tr><tr><td>2nd</td><td>12</td></tr><tr><td>3rd</td><td>10</td></tr><tr><td>4th</td><td>8</td></tr><tr><td>5th</td><td>6</td></tr><tr><td>6th to 10th</td><td>4</td></tr><tr><td>11th to 15th</td><td>2</td></tr><tr><td>Each elimination</td><td>+1</td></tr>
+</table>
+</div>
+</section>
+
 
 <div class="foot">
   <button class="btn" id="sort">Sort by points: off</button>
@@ -254,17 +313,18 @@ const FIREBASE_CONFIG={
 const ONLINE=!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL);
 let locked=ONLINE;
 let TV=location.hash==="#tv";
-const KEY="codm-live-v2";
+const KEY="codm-live-v3";
 const blank=()=>({undo:false,sort:false,theme:""});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
 if(!S)S=blank();
 S.pl=S.pl||25;S.games=S.games||[];
 const ROSTER=[
-["Snipescope",[["Arreya Katniss B. Dela Cruz","G7 Pasteur \u00b7 REPEAT"],["Azian Vienn L. Musa","G7 Pasteur"],["Maryrose Therese P. Magabang","G7 Pasteur"]]],
 ["GAYMERS \u2022 DREAD",[["Mick Jairus B. Nalupa","G7 Edison \u00b7 REPEAT"],["Jethro Jr. C. Cabanday","G8 SPTVE - Charles Babbage"],["Glevondel P. Oliva","G8 SPTVE - Charles Babbage"],["John Karl O. Suson","G9 Galileo \u00b7 REPEAT"]]],
 ["DeadlockXCreepers",[["Kurt Zyrhone V Alfanta","G7 Pasteur"],["Ian Nhev V. Pasibog","G7 Pasteur"],["Clark Azriel L Alfanta","G7 Edison"],["Cyrile Jhay L Bernal","G7 Pasteur"]]],
-["OMEGA",[["Reven Foster B. Abecia","G11 Archimedes"],["Mel Audric O. Ogsimer","G11 Archimedes"],["Ace Gabriel T. Villanueva","G11 Archimedes"],["Artffreyl B. Palasan","G11 Archimedes"],["Mark M. Coles","G11 Archimedes \u00b7 Backup"]]]
+["OMEGA",[["Reven Foster B. Abecia","G11 Archimedes"],["Mel Audric O. Ogsimer","G11 Archimedes"],["Ace Gabriel T. Villanueva","G11 Archimedes"],["Artffreyl B. Palasan","G11 Archimedes"],["Mark M. Coles","G11 Archimedes \u00b7 Backup"]]],
+["Dicklum Halas",[["Xhan Cadavez","G12 John Calvin"],["Renz Padero","G12 John Calvin"],["Kleig B. Dahiyag","G9 Larkin"],["Heinrich Leonard Padero","G8 Perseverance"]]],
+["Sampot",[["Rain Jay A. Bolodo","G10 Newton"],["King Geever Dadole","G10 Loyalty"],["April Sam B. Salinas","G12 Ampere"],["Macabale John Dedrick","G12 Anne Burrel"]]]
 ];
 const mkP=(n,s)=>({n:n,s:s||"",k:0,d:0,a:0,tk:0,td:0,ta:0});
 const mkT=(n,g,pl)=>({n:n,p:0,k:0,t:0,kp:0,rp:0,gw:0,mv:0,g:g,pl:pl.map(x=>mkP(x.n,x.s))});
@@ -360,12 +420,13 @@ $("mp").addEventListener("change",e=>{
   if(e.target.id==="mpMode"){const m=S.mp;m.mode=e.target.value;m.left=MM().s;m.since=0;save();renderMP()}
   else if(e.target.dataset.mn!==undefined)renderMP();
 });
+$("rulesBtn").onclick=()=>{S.view=S.view==="rules"?(S.prev||"ov"):(S.prev=S.view,"rules");save();render()};
 $("gBR").onclick=()=>{if(locked)return;S.gm="br";save();render()};
 $("gMP").onclick=()=>{if(locked)return;S.gm="mp";save();render()};
 function renderTV(){
   document.body.classList.add("tv");
   if(S.theme)document.documentElement.dataset.theme=S.theme;
-  document.body.classList.toggle("mpm",S.gm==="mp");$("mp").hidden=S.gm!=="mp";
+  document.body.classList.toggle("mpm",S.gm==="mp");$("mp").hidden=S.gm!=="mp";$("rules").hidden=true;
   if(S.gm==="mp"){
     $("br").hidden=$("tf").hidden=$("ov").hidden=true;document.body.style.zoom=1;renderMP();
     document.body.style.zoom=Math.min(innerWidth/1100,innerHeight/(document.body.offsetHeight+8));return;
@@ -390,9 +451,10 @@ function render(){
   document.body.classList.toggle("mpm",S.gm==="mp");
   $("gBR").classList.toggle("on",S.gm!=="mp");$("gMP").classList.toggle("on",S.gm==="mp");
   $("mp").hidden=S.gm!=="mp";
-  if(S.gm==="mp"){document.body.classList.remove("wide");renderMP();return}
-  const dk=matchMedia("(min-width:1100px)").matches,ov=S.view==="ov",tf=S.view==="tf",showL=dk||S.view==="entry",showO=dk||ov,showT=dk||tf;
-  $("tabs").hidden=dk;$("br").hidden=!showL;$("ov").hidden=!showO;$("sort").hidden=!showL;$("tf").hidden=!showT;
+  if(S.gm==="mp"){document.body.classList.remove("wide");$("rules").hidden=true;renderMP();return}
+  const rl=S.view==="rules";$("rules").hidden=!rl;$("rulesBtn").textContent=rl?"Back":"Rules";
+  const dk=matchMedia("(min-width:1100px)").matches,ov=S.view==="ov",tf=S.view==="tf",showL=!rl&&(dk||S.view==="entry"),showO=!rl&&(dk||ov),showT=!rl&&(dk||tf);
+  $("tabs").hidden=dk||rl;$("br").hidden=!showL;$("ov").hidden=!showO;$("sort").hidden=!showL;$("tf").hidden=!showT;
   document.body.classList.toggle("wide",showO);$("br").classList.toggle("edit",S.undo);
   $("tEntry").classList.toggle("on",S.view==="entry");$("tTf").classList.toggle("on",tf);$("tOv").classList.toggle("on",ov);
   if(showL)renderBR();if(showO)renderOV();if(showT)renderTF();
@@ -429,7 +491,7 @@ const logged=t=>t;
 const srt=(f=live)=>S.lobby.map((t,i)=>i).sort((x,y)=>{const a=f(S.lobby[x]),b=f(S.lobby[y]);return tp(b)-tp(a)||b.gw-a.gw||b.rp-a.rp||b.kp-a.kp||x-y});
 const kills=t=>t.pl.reduce((a,p)=>a+p.k,0);
 const pk=p=>((p.tk+p.k+p.ta+p.a)/Math.max(1,p.td+p.d)).toFixed(2);
-const panel=(t,i)=>`<div class="pp"><div class="pr ph"><span style="text-align:left">Player</span><span>K</span><span>D</span><span>A</span><span>KDA</span></div>`+t.pl.map((p,j)=>`<div class="pr"><div class="pnw"><input class="pn" data-i="${i}" data-j="${j}" value="${esc(p.n)}" maxlength="40" aria-label="Player name"><small>${esc(p.s||"")}</small></div>`+["k","d","a"].map(x=>`<button class="st ps" data-i="${i}" data-j="${j}" data-s="${x}" aria-label="${x}">${p[x]}</button>`).join("")+`<span class="kd">${pk(p)}</span></div>`).join("")+`</div>`;
+const panel=(t,i)=>`<div class="pp"><div class="pr ph"><span style="text-align:left">Player</span><span>K</span><span>D</span><span>A</span><span>KDA</span><span></span></div>`+t.pl.map((p,j)=>`<div class="pr"><div class="pnw"><input class="pn" data-i="${i}" data-j="${j}" value="${esc(p.n)}" maxlength="40" aria-label="Player name"><small>${esc(p.s||"")}</small></div>`+["k","d","a"].map(x=>`<button class="st ps" data-i="${i}" data-j="${j}" data-s="${x}" aria-label="${x}">${p[x]}</button>`).join("")+`<span class="kd">${pk(p)}</span><button class="rm prm${armed==="p"+i+"-"+j?" arm":""}" data-i="${i}" data-j="${j}" aria-label="Remove player">${armed==="p"+i+"-"+j?"Sure?":"\u2715"}</button></div>`).join("")+`<button class="btn padd" data-i="${i}" style="width:100%;margin-top:6px">+ Add player</button></div>`;
 const cur=t=>t.p?ppts(t.p)+kills(t):kills(t);
 function renderBR(){
   const L=S.lobby;let order=L.map((t,i)=>i);
@@ -472,13 +534,17 @@ $("tTf").onclick=()=>{S.view="tf";save();render()};
 $("lobby").addEventListener("click",e=>{
   const b=e.target.closest(".lk");
   if(b){S.open=S.open===+b.dataset.i?-1:+b.dataset.i;renderBR();return}
+  const ap=e.target.closest(".padd");
+  if(ap){const t=S.lobby[ap.dataset.i];t.pl.push(mkP("Player "+(t.pl.length+1),""));S.canUndo=false;save();renderBR();return}
+  const rp=e.target.closest(".prm");
+  if(rp){const i=+rp.dataset.i,j=+rp.dataset.j;if(!tapTwice("p"+i+"-"+j)){renderBR();return}S.lobby[i].pl.splice(j,1);S.canUndo=false;save();renderBR();return}
   const q=e.target.closest(".ps");
   if(q){const p=S.lobby[q.dataset.i].pl[q.dataset.j],x=q.dataset.s;p[x]=Math.max(0,p[x]+(S.undo?-1:1));save();renderBR()}
 });
 $("lobby").addEventListener("change",e=>{const i=e.target;if(!i.classList.contains("lp"))return;const v=parseInt(i.value,10);S.lobby[i.dataset.i].p=isNaN(v)?0:Math.min(S.lobby.length,Math.max(1,v));save();renderBR()});
 $("lobby").addEventListener("input",e=>{const i=e.target;if(i.classList.contains("ln")){S.lobby[i.dataset.i].n=i.value;save();if(!$("ov").hidden)renderOV()}else if(i.classList.contains("pn")){S.lobby[i.dataset.i].pl[i.dataset.j].n=i.value;save()}});
 $("add").onclick=addTeam;
-$("lobby").addEventListener("click",e=>{const b=e.target.closest(".rm");if(b)removeTeam(+b.dataset.i)});
+$("lobby").addEventListener("click",e=>{const b=e.target.closest(".rm:not(.prm)");if(b)removeTeam(+b.dataset.i)});
 $("log").onclick=()=>{
   if(dups().length){renderBR();$("warn").scrollIntoView({block:"center"});return}
   S.lobby.forEach(t=>{t.last={p:t.p,mv:t.mv,pl:t.pl.map(p=>({k:p.k,d:p.d,a:p.a}))}});
