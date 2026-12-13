@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CODM Leaderboards</title>
+<title>CODM Leaderboard</title>
 <meta name="claude:search" content="A Call of Duty Mobile battle royale leaderboard. Enter placements and kills on one device and show the live team ranking and top players on a TV screen. Gold and black esports tournament scoreboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
@@ -197,6 +197,7 @@ body.tv,body.tv.wide{width:1100px;max-width:1100px;padding:16px 24px;margin:0 au
 #mptables .tbl{margin-top:12px}
 @media (min-width:900px){#mptables{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
 @media (max-width:430px){.team input{font-size:1.05rem}}
+.pnw{min-width:0}.pnw small{display:block;color:var(--mute);font-size:.7rem;margin-top:-3px}
 </style>
 </head>
 <body>
@@ -243,26 +244,35 @@ body.tv,body.tv.wide{width:1100px;max-width:1100px;padding:16px 24px;margin:0 au
 <script>
 /* ===== PASTE YOUR FIREBASE SETTINGS HERE ===== */
 const FIREBASE_CONFIG={
-  apiKey:"",
-  authDomain:"",
-  databaseURL:"",
-  projectId:"",
-  appId:""
+  apiKey:"AIzaSyD-m28pvQn2-eUMuMnc_qTgrGdr33DRFF8",
+  authDomain:"codm-br.firebaseapp.com",
+  databaseURL:"https://codm-br-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"codm-br",
+  appId:"1:72154832056:web:54cbb8091259a5e75a284d"
 };
 /* ============================================= */
 const ONLINE=!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL);
 let locked=ONLINE;
 let TV=location.hash==="#tv";
-const KEY="codm-live-v1";
+const KEY="codm-live-v2";
 const blank=()=>({undo:false,sort:false,theme:""});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
 if(!S)S=blank();
 S.pl=S.pl||25;S.games=S.games||[];
-const mkLobby=old=>Array.from({length:old?old.length:5},(_,i)=>({n:old&&old[i]?old[i].n:"Team "+(i+1),p:0,k:0,t:0,kp:0,rp:0,gw:0,mv:0,g:old&&old[i]?old[i].g:"ABCD"[i%4],pl:Array.from({length:4},(_,j)=>({n:old&&old[i]&&old[i].pl?old[i].pl[j].n:"P"+(j+1),k:0,d:0,a:0,tk:0,td:0,ta:0}))}));
+const ROSTER=[
+["Snipescope",[["Arreya Katniss B. Dela Cruz","G7 Pasteur \u00b7 REPEAT"],["Azian Vienn L. Musa","G7 Pasteur"],["Maryrose Therese P. Magabang","G7 Pasteur"]]],
+["GAYMERS \u2022 DREAD",[["Mick Jairus B. Nalupa","G7 Edison \u00b7 REPEAT"],["Jethro Jr. C. Cabanday","G8 SPTVE - Charles Babbage"],["Glevondel P. Oliva","G8 SPTVE - Charles Babbage"],["John Karl O. Suson","G9 Galileo \u00b7 REPEAT"]]],
+["DeadlockXCreepers",[["Kurt Zyrhone V Alfanta","G7 Pasteur"],["Ian Nhev V. Pasibog","G7 Pasteur"],["Clark Azriel L Alfanta","G7 Edison"],["Cyrile Jhay L Bernal","G7 Pasteur"]]],
+["OMEGA",[["Reven Foster B. Abecia","G11 Archimedes"],["Mel Audric O. Ogsimer","G11 Archimedes"],["Ace Gabriel T. Villanueva","G11 Archimedes"],["Artffreyl B. Palasan","G11 Archimedes"],["Mark M. Coles","G11 Archimedes \u00b7 Backup"]]]
+];
+const mkP=(n,s)=>({n:n,s:s||"",k:0,d:0,a:0,tk:0,td:0,ta:0});
+const mkT=(n,g,pl)=>({n:n,p:0,k:0,t:0,kp:0,rp:0,gw:0,mv:0,g:g,pl:pl.map(x=>mkP(x.n,x.s))});
+const mkLobby=old=>old?old.map((o,i)=>mkT(o?o.n:"Team "+(i+1),o&&o.g?o.g:"ABCD"[i%4],o&&o.pl?o.pl:[0,1,2,3].map(j=>({n:"P"+(j+1)}))))
+  :ROSTER.map((r,i)=>mkT(r[0],"ABCD"[i%4],r[1].map(x=>({n:x[0],s:x[1]}))));
 if(!Array.isArray(S.lobby))S.lobby=mkLobby();S.mc=S.mc||0;
 S.lobby.forEach((t,i)=>{if(t.kp===undefined){t.kp=t.t||0;t.rp=0;t.gw=0;t.mv=0}if(!t.g)t.g="ABCD"[i%4];if(!t.pl){t.pl=mkLobby()[0].pl;t.pl[0].k=t.k||0}});S.view=S.view||"ov";S.cut=S.cut===undefined?3:S.cut;
-if(!S.five){S.five=true;if(!S.mc&&S.lobby.every((t,i)=>t.n==="Team "+(i+1)&&!t.p&&!t.kp&&!t.rp&&t.pl.every((x,j)=>x.n==="P"+(j+1)&&!x.k&&!x.d&&!x.a))){S.lobby=S.lobby.slice(0,5);S.cut=3;S.open=-1}}delete S.pin;S.ev=(S.ev===undefined?"CODM BR 2026":S.ev).replace(/COD:M/gi,"CODM");
+if(false){if(!S.mc&&S.lobby.every((t,i)=>t.n==="Team "+(i+1)&&!t.p&&!t.kp&&!t.rp&&t.pl.every((x,j)=>x.n==="P"+(j+1)&&!x.k&&!x.d&&!x.a))){S.lobby=S.lobby.slice(0,5);S.cut=3;S.open=-1}}delete S.pin;S.ev=(S.ev===undefined?"CODM BR 2026":S.ev).replace(/COD:M/gi,"CODM");
 const $=id=>document.getElementById(id);
 const SHARED=["gm","mp","lobby","mc","canUndo","cut","ev","five"];
 const pack=()=>JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]])));
@@ -419,12 +429,12 @@ const logged=t=>t;
 const srt=(f=live)=>S.lobby.map((t,i)=>i).sort((x,y)=>{const a=f(S.lobby[x]),b=f(S.lobby[y]);return tp(b)-tp(a)||b.gw-a.gw||b.rp-a.rp||b.kp-a.kp||x-y});
 const kills=t=>t.pl.reduce((a,p)=>a+p.k,0);
 const pk=p=>((p.tk+p.k+p.ta+p.a)/Math.max(1,p.td+p.d)).toFixed(2);
-const panel=(t,i)=>`<div class="pp"><div class="pr ph"><span style="text-align:left">Player</span><span>K</span><span>D</span><span>A</span><span>KDA</span></div>`+t.pl.map((p,j)=>`<div class="pr"><input class="pn" data-i="${i}" data-j="${j}" value="${esc(p.n)}" maxlength="14" aria-label="Player name">`+["k","d","a"].map(x=>`<button class="st ps" data-i="${i}" data-j="${j}" data-s="${x}" aria-label="${x}">${p[x]}</button>`).join("")+`<span class="kd">${pk(p)}</span></div>`).join("")+`</div>`;
+const panel=(t,i)=>`<div class="pp"><div class="pr ph"><span style="text-align:left">Player</span><span>K</span><span>D</span><span>A</span><span>KDA</span></div>`+t.pl.map((p,j)=>`<div class="pr"><div class="pnw"><input class="pn" data-i="${i}" data-j="${j}" value="${esc(p.n)}" maxlength="40" aria-label="Player name"><small>${esc(p.s||"")}</small></div>`+["k","d","a"].map(x=>`<button class="st ps" data-i="${i}" data-j="${j}" data-s="${x}" aria-label="${x}">${p[x]}</button>`).join("")+`<span class="kd">${pk(p)}</span></div>`).join("")+`</div>`;
 const cur=t=>t.p?ppts(t.p)+kills(t):kills(t);
 function renderBR(){
   const L=S.lobby;let order=L.map((t,i)=>i);
   if(S.sort)order.sort((x,y)=>(tp(L[y])+cur(L[y]))-(tp(L[x])+cur(L[x])));
-  $("lobby").innerHTML=order.map((i,r)=>{const t=L[i];return `<div class="lr${t.p===1?" win":""}"><span class="rk">${S.sort?r+1:i+1}</span><input class="ln" data-i="${i}" value="${esc(t.n)}" maxlength="14" aria-label="Team name"><input class="lp" type="number" inputmode="numeric" min="1" max="${L.length}" data-i="${i}" value="${t.p||""}" placeholder="-" aria-label="Placement"><button class="st lk" data-i="${i}" aria-label="Show players">${kills(t)}</button><span class="pt">${tp(t)+cur(t)}</span>${rmBtn(i)}</div>`+(S.open===i?panel(t,i):"")}).join("");
+  $("lobby").innerHTML=order.map((i,r)=>{const t=L[i];return `<div class="lr${t.p===1?" win":""}"><span class="rk">${S.sort?r+1:i+1}</span><input class="ln" data-i="${i}" value="${esc(t.n)}" maxlength="24" aria-label="Team name"><input class="lp" type="number" inputmode="numeric" min="1" max="${L.length}" data-i="${i}" value="${t.p||""}" placeholder="-" aria-label="Placement"><button class="st lk" data-i="${i}" aria-label="Show players">${kills(t)}</button><span class="pt">${tp(t)+cur(t)}</span>${rmBtn(i)}</div>`+(S.open===i?panel(t,i):"")}).join("");
   $("lobTitle").textContent=S.lobby.length+(S.lobby.length===1?" team":" teams")+" \u00b7 match "+(S.mc+1);
   if(!$("ov").hidden)renderOV();
   if(!$("tf").hidden)renderTF();
@@ -487,7 +497,7 @@ function renderOV(){
   queueMicrotask(()=>{if(locked)$("ov").querySelectorAll("input,.og").forEach(x=>{x.readOnly=true;if(x.tagName==="BUTTON")x.disabled=true})});
   const o=srt(),half=Math.ceil(o.length/2);
   const row=(i,r)=>{const t=S.lobby[i],v=live(t);const mv=t.mv>0?`<i class="up">+${t.mv}</i>`:t.mv<0?`<i class="dn">${t.mv}</i>`:"<i></i>";
-    return `<div class="or${r<S.cut?" hi":""}">${mv}<b class="orn">${r+1}</b><input class="otm" data-i="${i}" value="${esc(t.n)}" maxlength="14" aria-label="Team name"><button class="og" data-i="${i}" aria-label="Change group">${t.g}</button><span>${v.gw}</span><span>${v.kp}</span><span>${v.rp}</span><b>${tp(v)}</b>${rmBtn(i)}</div>`};
+    return `<div class="or${r<S.cut?" hi":""}">${mv}<b class="orn">${r+1}</b><input class="otm" data-i="${i}" value="${esc(t.n)}" maxlength="24" aria-label="Team name"><button class="og" data-i="${i}" aria-label="Change group">${t.g}</button><span>${v.gw}</span><span>${v.kp}</span><span>${v.rp}</span><b>${tp(v)}</b>${rmBtn(i)}</div>`};
   const head= '<div class="or oh"><i></i><b class="orn">#</b><span class="otm">Team</span><span>Group</span><span>Wins</span><span>Kills</span><span>Place</span><span>Total</span><span></span></div>';
   $("ov").innerHTML=`<div class="ohd"><div><input class="evn" id="evn" value="${esc(S.ev)}" maxlength="30" aria-label="Event name"><div class="ott">OVERALL RANKING</div></div><div class="omt">After ${S.mc} match${S.mc===1?"":"es"}<label>Highlight top <input id="cut" type="number" min="0" max="${S.lobby.length}" value="${S.cut}"></label></div></div>
   ${podium(o)}<div class="ovg"><div>${head}${o.slice(0,half).map((i,r)=>row(i,r)).join("")}</div><div class="col2">${head}${o.slice(half).map((i,r)=>row(i,r+half)).join("")}</div></div><div class="oadd"><button id="oadd">+ Add team</button></div>`;
